@@ -75,6 +75,8 @@ end
 	@test length(internalCells(phi_exp)) == m.dims[1]
 end
 
+include("regression.jl")
+
 @testset "Legacy smoke workflow" begin
 	@test_nowarn JFVM_test()
 end

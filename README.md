@@ -41,6 +41,45 @@ You can have the following boundary conditions or a combination of them on each 
 
 It is relatively easy to use the code to solve a system of coupled linear PDE's and not too difficult to solve nonlinear PDE's.
 
+## Coordinate systems
+Each mesh carries an explicit coordinate-system type, and the discretization
+kernels dispatch on it (rather than on the legacy numeric `dimension` tag). The
+constructors are unchanged; the type is selected automatically:
+
+| Constructor                 | Coordinate system | `dimension` (legacy) |
+| --------------------------- | ----------------- | -------------------- |
+| `createMesh1D`              | `Cartesian1D`     | `1.0`                |
+| `createMeshCylindrical1D`   | `Cylindrical1D`   | `1.5`                |
+| `createMesh2D`              | `Cartesian2D`     | `2.0`                |
+| `createMeshCylindrical2D`   | `Cylindrical2D`   | `2.5`                |
+| `createMeshRadial2D`        | `Radial2D`        | `2.8`                |
+| `createMesh3D`              | `Cartesian3D`     | `3.0`                |
+| `createMeshCylindrical3D`   | `Cylindrical3D`   | `3.2`                |
+
+The coordinate system is available as `m.coordinatesystem`, with helpers
+`is_1d(m)`, `is_2d(m)`, `is_3d(m)`. The numeric `m.dimension` field and the
+`coordinatesystem_from_dimension` / `dimension_from_coordinatesystem` bridges are
+retained for backward compatibility; prefer dispatching on the coordinate-system
+types in new code.
+
+## Linear solvers
+`solveLinearPDE` and `solveLinearPDE!` accept a pluggable `solver` strategy
+(default behavior is unchanged):
+
+```julia
+solveLinearPDE(m, M, RHS)                              # DirectSolver() — sparse LU via `\`
+solveLinearPDE(m, M, RHS; solver = DirectSolver())    # explicit default
+
+# Reuse one factorization across a fixed-matrix transient loop (only RHS changes):
+fs = FactorizedSolver(M)
+for step in 1:nsteps
+    phi = solveLinearPDE(m, M, RHS; solver = fs)      # M is factored once
+    # ... update RHS ...
+end
+
+solveLinearPDE(m, M, RHS; solver = MUMPSSolver())     # optional MUMPS backend (import MUMPS first)
+```
+
 ## Installation
 ### General registry (after registration)
 Install from the Julia General registry:

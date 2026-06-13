@@ -2,7 +2,7 @@
 
 julia_version = "1.12.6"
 manifest_format = "2.0"
-project_hash = "7e99be9732bf940477e047b7f7d81f11f3486849"
+project_hash = "07b7b13fc2880758eead96f8ee931b1913b6f8ff"
 
 [[deps.AbstractFFTs]]
 deps = ["LinearAlgebra"]
@@ -68,7 +68,7 @@ uuid = "1d5cc7b8-4909-519e-a0f8-d0f5ad9712d0"
 version = "2025.2.0+0"
 
 [[deps.JFVM]]
-deps = ["FFTW", "SparseArrays"]
+deps = ["FFTW", "LinearAlgebra", "SparseArrays"]
 path = "."
 uuid = "d32f81f0-000d-5c7c-8375-24efa40f8589"
 version = "1.1.0"

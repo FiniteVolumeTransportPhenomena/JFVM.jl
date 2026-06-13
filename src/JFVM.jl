@@ -11,7 +11,7 @@ catch
   @info "MUMPS solver (optional) is not available."
 end
 
-using SparseArrays, FFTW
+using SparseArrays, FFTW, LinearAlgebra
 # using PyCall
 # I prefer not to use the following command for the issues that it has on windows machines
 # pygui_start(:wx)
@@ -40,7 +40,8 @@ export MeshStructure, BoundaryCondition, CellValue, FaceValue, CellVector,
        solveMUMPSLinearPDE, faceEval, cellEval, permfieldlogrndg, permfieldlogrnde,
        JFVM_test, solveExplicitPDE, reshapeCell,
        cellVolume, reshapeInternalCell, internalCells, domainInt, convectionTvdRHS,
-       linearMean!, update!, solveLinearPDE!
+       linearMean!, update!, solveLinearPDE!,
+       AbstractLinearSolver, DirectSolver, FactorizedSolver, MUMPSSolver
        
       #  visualizeCells, visualizeCellVectors, plot, imshow, xlabel, ylabel, figure, legend, pcolor, contour, colorbar,
 

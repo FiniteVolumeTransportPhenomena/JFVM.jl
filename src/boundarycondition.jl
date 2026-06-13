@@ -1071,19 +1071,16 @@ end
 # =============================== Cell Boundary ====================================
 # Assign values to ghost cells
 function cellBoundary!(phi::CellValue, BC::BoundaryCondition)
-d=phi.domain.dimension
-if d ==1 || d==1.5
-  cellBoundary1D!(phi, BC);
-elseif d==2 || d==2.5
-  cellBoundary2D!(phi, BC)
-elseif d==2.8
-  cellBoundaryRadial2D!(phi, BC)
-elseif d==3
-  cellBoundary3D!(phi, BC)
-elseif d==3.2
-  cellBoundaryCylindrical3D!(phi, BC)
+  cellBoundary!(phi, BC, phi.domain.coordinatesystem)
 end
-end
+
+cellBoundary!(phi::CellValue, BC::BoundaryCondition, ::Cartesian1D) = cellBoundary1D!(phi, BC)
+cellBoundary!(phi::CellValue, BC::BoundaryCondition, ::Cylindrical1D) = cellBoundary1D!(phi, BC)
+cellBoundary!(phi::CellValue, BC::BoundaryCondition, ::Cartesian2D) = cellBoundary2D!(phi, BC)
+cellBoundary!(phi::CellValue, BC::BoundaryCondition, ::Cylindrical2D) = cellBoundary2D!(phi, BC)
+cellBoundary!(phi::CellValue, BC::BoundaryCondition, ::Radial2D) = cellBoundaryRadial2D!(phi, BC)
+cellBoundary!(phi::CellValue, BC::BoundaryCondition, ::Cartesian3D) = cellBoundary3D!(phi, BC)
+cellBoundary!(phi::CellValue, BC::BoundaryCondition, ::Cylindrical3D) = cellBoundaryCylindrical3D!(phi, BC)
 
 # =========================== 1D Cartesian ================================
 function cellBoundary1D!(phi::CellValue, BC::BoundaryCondition)

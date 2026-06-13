@@ -5,33 +5,73 @@
 # ===============================
 
 # =============================== SOLVERS ===================================
-function solveLinearPDE(m::MeshStructure, M::AbstractMatrix, RHS::AbstractVector)
-  N=m.dims
-  x=M\RHS # until the problem is solved with Julia "\" solver
-  phi = CellValue(m, reshape(x, tuple(N.+2...)))
+# Pluggable linear-solver strategy. The default reproduces the historical
+# behavior (sparse LU via Julia's `\`). Additional strategies allow reusing a
+# factorization across repeated solves (e.g. transient loops with a fixed
+# matrix) or dispatching to the optional MUMPS backend.
+abstract type AbstractLinearSolver end
+
+"""
+    DirectSolver()
+
+Default backend: solve `M \\ RHS` directly (sparse LU). Behavior identical to
+the historical solver.
+"""
+struct DirectSolver <: AbstractLinearSolver end
+
+"""
+    FactorizedSolver(M)
+    FactorizedSolver(factorization)
+
+Precompute and reuse a factorization of `M`. Pass the same `FactorizedSolver`
+to repeated `solveLinearPDE`/`solveLinearPDE!` calls whose system matrix does
+not change (only the right-hand side does) to avoid refactorizing each step.
+When this solver is used, the matrix argument to `solveLinearPDE` is ignored.
+"""
+struct FactorizedSolver{F} <: AbstractLinearSolver
+  factorization::F
+end
+FactorizedSolver(M::AbstractMatrix) = FactorizedSolver(lu(M))
+
+"""
+    MUMPSSolver()
+
+Dispatch to the optional MUMPS backend. Requires `import MUMPS` before loading
+JFVM; otherwise an informative error is raised.
+"""
+struct MUMPSSolver <: AbstractLinearSolver end
+
+# Core dispatch: return the raw solution vector for a given strategy.
+_solve(::DirectSolver, M::AbstractMatrix, RHS::AbstractVector) = M \ RHS
+_solve(s::FactorizedSolver, M::AbstractMatrix, RHS::AbstractVector) = s.factorization \ RHS
+function _solve(::MUMPSSolver, M::AbstractMatrix, RHS::AbstractVector)
+  isdefined(@__MODULE__, :mumps_solver) ||
+    error("MUMPS needs to be installed and imported (import MUMPS) before loading JFVM.")
+  mumps_solver.solveMUMPS(M, RHS)
+end
+
+function solveLinearPDE(m::MeshStructure, M::AbstractMatrix, RHS::AbstractVector;
+                        solver::AbstractLinearSolver = DirectSolver())
+  N = m.dims
+  x = _solve(solver, M, RHS)
+  CellValue(m, reshape(x, tuple(N .+ 2...)))
+end
+
+function solveLinearPDE!(m::MeshStructure, M::AbstractMatrix, RHS::AbstractVector,
+                         phi::CellValue; solver::AbstractLinearSolver = DirectSolver())
+  N = m.dims
+  x = _solve(solver, M, RHS)
+  phi.value .= reshape(x, tuple(N .+ 2...))
   phi
 end
 
-function solveLinearPDE!(m::MeshStructure, M::AbstractMatrix, RHS::AbstractVector, phi::CellValue)
-  N=m.dims
-  x=M\RHS # until the problem is solved with Julia "\" solver
-  phi.value .= reshape(x, tuple(N.+2...))
+function solvePDE(m::MeshStructure, M::AbstractMatrix, RHS::AbstractVector;
+                  solver::AbstractLinearSolver = DirectSolver())
+  solveLinearPDE(m, M, RHS; solver = solver)
 end
-
-function solvePDE(m::MeshStructure, M::AbstractMatrix, RHS::AbstractVector)
-  N=m.dims
-  x=M\RHS # until the problem is solved with Julia "\" solver
-  phi = CellValue(m, reshape(x, tuple(N.+2...)))
-  return phi
-end
-
 
 function solveMUMPSLinearPDE(m::MeshStructure, M::AbstractMatrix, RHS::AbstractVector)
-  N = m.dims
-  x = mumps_solver.solveMUMPS(M,RHS) # until the problem is solved with Julia "\" solver
-  phi = CellValue(m, reshape(x, tuple(N.+2...)))
-  return phi
-  error("MUMPS needs to be installed and imported (import MUMPS).")
+  solveLinearPDE(m, M, RHS; solver = MUMPSSolver())
 end
 
 function _internal_slice(phi_val, m::MeshStructure)

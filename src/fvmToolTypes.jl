@@ -66,13 +66,13 @@ is_3d(::Cartesian3D) = true
 is_3d(::Cylindrical3D) = true
 is_3d(::AbstractCoordinateSystem) = false
 
-struct MeshStructure{CS<:AbstractCoordinateSystem}
+struct MeshStructure{CS<:AbstractCoordinateSystem, T<:Real}
   coordinatesystem::CS
   dimension::Float64
   dims::Array{Int,1}
-  cellsize::CellSize
-  cellcenters::CellLocation
-  facecenters::FaceLocation
+  cellsize::CellSize{T}
+  cellcenters::CellLocation{T}
+  facecenters::FaceLocation{T}
   corner::Array{Int,1}
   edge::Array{Int,1}
 end
@@ -92,23 +92,23 @@ is_1d(m::MeshStructure) = is_1d(m.coordinatesystem)
 is_2d(m::MeshStructure) = is_2d(m.coordinatesystem)
 is_3d(m::MeshStructure) = is_3d(m.coordinatesystem)
 
-struct CellValue # {T<:Real}
+struct CellValue{T, N, A<:AbstractArray{T,N}}
   domain::MeshStructure
-  value::Union{Array{<:Real}, DenseArray{Bool}} #Union{Array{T}, BitArray{}}
+  value::A
 end
 
-struct CellVector # {T<:Real}
+struct CellVector{Ax<:AbstractArray, Ay<:AbstractArray, Az<:AbstractArray}
   domain::MeshStructure
-  xvalue::Union{Array{<:Real}, DenseArray{Bool}} # Array{T}
-  yvalue::Union{Array{<:Real}, DenseArray{Bool}} # Array{T}
-  zvalue::Union{Array{<:Real}, DenseArray{Bool}} # Array{T}
+  xvalue::Ax
+  yvalue::Ay
+  zvalue::Az
 end
 
-struct FaceValue # {T<:Real}
+struct FaceValue{Ax<:AbstractArray, Ay<:AbstractArray, Az<:AbstractArray}
   domain::MeshStructure
-  xvalue::Union{Array{<:Real}, DenseArray{Bool}} # Array{T}
-  yvalue::Union{Array{<:Real}, DenseArray{Bool}} # Array{T}
-  zvalue::Union{Array{<:Real}, DenseArray{Bool}} # Array{T}
+  xvalue::Ax
+  yvalue::Ay
+  zvalue::Az
 end
 
 mutable struct BorderValue{T<:Real}
