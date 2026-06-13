@@ -99,8 +99,13 @@ If you need plotting/visualization workflows that were moved out of this package
 ] add https://github.com/simulkade/JFVMvis.jl
 ```
 
-## Tutorial
-I have written a short [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/jfvm_tutorial.ipynb), which will be extended gradually.
+## Examples and tutorial
+The [`examples/`](examples) folder is organised into:
+  - [`examples/tutorial`](examples/tutorial) — short `.jl` scripts introducing the workflow,
+  - [`examples/cases`](examples/cases) — worked engineering problems (heat conduction, plug-flow reactor) that verify against analytical solutions,
+  - [`examples/legacy`](examples/legacy) — the original Jupyter notebooks.
+
+A short notebook [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_tutorial.ipynb) is also available.
 
 ## In action
 Copy and paste the following code to solve a transient diffusion equation:
@@ -138,11 +143,11 @@ Now change the 4th line to `m=createMesh2D(Nx, Nx, Lx, Lx)` and see this:
 ## More examples
 TO DO
 
-## IJulia notebooks
-  - [Introduction](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/jfvm-a-finite-volume-tool-for-julia.ipynb)
-  - [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/jfvm_tutorial.ipynb)
-  - [compare analytical solution of a diffusion equation with uniform and nonuniform grids](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/jfvm_diffusion_analytics.ipynb)
-  - [Nonlinear PDE](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/solving-nonlinear-pdes-with-fvm.ipynb)
+## IJulia notebooks (legacy)
+  - [Introduction](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm-a-finite-volume-tool-for-julia.ipynb)
+  - [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_tutorial.ipynb)
+  - [compare analytical solution of a diffusion equation with uniform and nonuniform grids](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_diffusion_analytics.ipynb)
+  - [Nonlinear PDE](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/solving-nonlinear-pdes-with-fvm.ipynb)
   - [Foam flow in porous media](https://github.com/simulkade/FoamFingering/blob/master/foam_flow_stars_numeric.ipynb)
   - New notebooks soon...
 
