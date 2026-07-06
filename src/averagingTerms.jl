@@ -10,58 +10,28 @@ function linearMean(phi::CellValue)
     phi_face = createFaceVariable(phi.domain, 0.0)
     linearMean!(phi, phi_face)
     return phi_face
-
-# d=phi.domain.dimension
-# if d==1 || d==1.5
-#   dx = phi.domain.cellsize.x
-#   FaceValue(phi.domain,
-#     (dx[2:end].*phi.value[1:end-1].+dx[1:end-1].*phi.value[2:end])./(dx[2:end].+dx[1:end-1]),
-#     [1.0],
-#     [1.0])
-# elseif d==2 || d==2.5 || d==2.8
-#   dx = phi.domain.cellsize.x
-#   Ny = phi.domain.dims[2]
-#   dy = zeros( 1, Ny+2)
-#   dy[:] = phi.domain.cellsize.y
-#   FaceValue(phi.domain,
-#     (dx[2:end].*phi.value[1:end-1,2:end-1].+dx[1:end-1].*phi.value[2:end,2:end-1])./(dx[2:end].+dx[1:end-1]),
-#     (dy[:,2:end].*phi.value[2:end-1,1:end-1].+dy[:,1:end-1].*phi.value[2:end-1,2:end])./(dy[:,2:end].+dy[:,1:end-1]),
-#     [1.0])
-# elseif d==3 || d==3.2
-#   Ny = phi.domain.dims[2]
-#   Nz = phi.domain.dims[3]
-#   dx = phi.domain.cellsize.x
-#   dy= zeros( 1, Ny+2)
-#   dy[:] = phi.domain.cellsize.y
-#   dz= zeros( 1, 1, Nz+2)
-#   dz[:] = phi.domain.cellsize.z
-#   FaceValue(phi.domain,
-#     (dx[2:end].*phi.value[1:end-1,2:end-1,2:end-1].+dx[1:end-1].*phi.value[2:end,2:end-1,2:end-1])./(dx[2:end].+dx[1:end-1]),
-#     (dy[:,2:end].*phi.value[2:end-1,1:end-1,2:end-1].+dy[:,1:end-1].*phi.value[2:end-1,2:end,2:end-1])./(dy[:,1:end-1].+dy[:,2:end]),
-#     (dz[:,:,2:end].*phi.value[2:end-1,2:end-1,1:end-1].+dz[:,:,1:end-1].*phi.value[2:end-1,2:end-1,2:end])./(dz[:,:,1:end-1].+dz[:,:,2:end]))
-# end
 end
 
 function linearMean!(phi::CellValue, phi_face::FaceValue)
     # calculates the average values of a cell variable. The output is a
     # face variable
-    d=phi.domain.dimension
-    if d==1 || d==1.5
+    cs=phi.domain.coordinatesystem
+    if is_1d(cs)
         dx = phi.domain.cellsize.x
-      
+
         phi_face.xvalue .= (dx[2:end].*phi.value[1:end-1].+dx[1:end-1].*phi.value[2:end])./(dx[2:end].+dx[1:end-1])
         phi_face.yvalue .= [1.0]
         phi_face.zvalue .= [1.0]
-    elseif d==2 || d==2.5 || d==2.8
+    elseif is_2d(cs)
         dx = phi.domain.cellsize.x
         Ny = phi.domain.dims[2]
         dy = zeros( 1, Ny+2)
         dy[:] = phi.domain.cellsize.y
-    
+
         phi_face.xvalue .= (dx[2:end].*phi.value[1:end-1,2:end-1].+dx[1:end-1].*phi.value[2:end,2:end-1])./(dx[2:end].+dx[1:end-1])
         phi_face.yvalue .= (dy[:,2:end].*phi.value[2:end-1,1:end-1].+dy[:,1:end-1].*phi.value[2:end-1,2:end])./(dy[:,2:end].+dy[:,1:end-1])
         phi_face.zvalue .= [1.0]
-    elseif d==3 || d==3.2
+    elseif is_3d(cs)
         Ny = phi.domain.dims[2]
         Nz = phi.domain.dims[3]
         dx = phi.domain.cellsize.x
@@ -69,7 +39,7 @@ function linearMean!(phi::CellValue, phi_face::FaceValue)
         dy[:] = phi.domain.cellsize.y
         dz= zeros( 1, 1, Nz+2)
         dz[:] = phi.domain.cellsize.z
-        
+
         phi_face.xvalue .= (dx[2:end].*phi.value[1:end-1,2:end-1,2:end-1].+dx[1:end-1].*phi.value[2:end,2:end-1,2:end-1])./(dx[2:end].+dx[1:end-1])
         phi_face.yvalue .= (dy[:,2:end].*phi.value[2:end-1,1:end-1,2:end-1].+dy[:,1:end-1].*phi.value[2:end-1,2:end,2:end-1])./(dy[:,1:end-1].+dy[:,2:end])
         phi_face.zvalue .= (dz[:,:,2:end].*phi.value[2:end-1,2:end-1,1:end-1].+dz[:,:,1:end-1].*phi.value[2:end-1,2:end-1,2:end])./(dz[:,:,1:end-1].+dz[:,:,2:end])
@@ -81,14 +51,14 @@ end
 function arithmeticMean(phi::CellValue)
 # calculates the average values of a cell variable. The output is a
 # face variable
-d=phi.domain.dimension
-if d==1 || d==1.5
+cs=phi.domain.coordinatesystem
+if is_1d(cs)
   dx = phi.domain.cellsize.x
   FaceValue(phi.domain,
     (dx[1:end-1].*phi.value[1:end-1].+dx[2:end].*phi.value[2:end])./(dx[2:end].+dx[1:end-1]),
     [1.0],
     [1.0])
-elseif d==2 || d==2.5 || d==2.8
+elseif is_2d(cs)
   dx = phi.domain.cellsize.x
   Ny = phi.domain.dims[2]
   dy = zeros( 1, Ny+2)
@@ -97,7 +67,7 @@ elseif d==2 || d==2.5 || d==2.8
     (dx[1:end-1].*phi.value[1:end-1,2:end-1].+dx[2:end].*phi.value[2:end,2:end-1])./(dx[2:end].+dx[1:end-1]),
     (dy[:,1:end-1].*phi.value[2:end-1,1:end-1].+dy[:,2:end].*phi.value[2:end-1,2:end])./(dy[:,2:end].+dy[:,1:end-1]),
     [1.0])
-elseif d==3 || d==3.2
+elseif is_3d(cs)
   Ny = phi.domain.dims[2]
   Nz = phi.domain.dims[3]
   dx = phi.domain.cellsize.x
@@ -117,8 +87,8 @@ end
 function geometricMean(phi::CellValue)
 # calculates the average values of a cell variable. The output is a
 # face variable
-d=phi.domain.dimension
-if d==1 || d==1.5
+cs=phi.domain.coordinatesystem
+if is_1d(cs)
   dx = phi.domain.cellsize.x
   n= phi.domain.dims[1]
   phix=zeros(n+1)
@@ -133,7 +103,7 @@ if d==1 || d==1.5
     phix,
     [1.0],
     [1.0])
-elseif d==2 || d==2.5 || d==2.8
+elseif is_2d(cs)
   dx = phi.domain.cellsize.x
   Ny = phi.domain.dims[2]
   dy = zeros( 1, Ny+2)
@@ -142,7 +112,7 @@ elseif d==2 || d==2.5 || d==2.8
     exp.((dx[1:end-1].*log.(phi.value[1:end-1,2:end-1])+dx[2:end].*log.(phi.value[2:end,2:end-1]))./(dx[2:end].+dx[1:end-1])),
     exp.((dy[:,1:end-1].*log.(phi.value[2:end-1,1:end-1])+dy[:,2:end].*log.(phi.value[2:end-1,2:end]))./(dy[:,2:end].+dy[:,1:end-1])),
     [1.0])
-elseif d==3 || d==3.2
+elseif is_3d(cs)
   Ny = phi.domain.dims[2]
   Nz = phi.domain.dims[3]
   dx = phi.domain.cellsize.x
@@ -162,8 +132,8 @@ end
 function harmonicMean(phi::CellValue)
 # calculates the average values of a cell variable. The output is a
 # face variable
-d=phi.domain.dimension
-if d==1 || d==1.5
+cs=phi.domain.coordinatesystem
+if is_1d(cs)
   dx = phi.domain.cellsize.x
   n=phi.domain.dims[1]
   phix=zeros(n+1)
@@ -178,7 +148,7 @@ if d==1 || d==1.5
     phix,
     [1.0],
     [1.0])
-elseif d==2 || d==2.5 || d==2.8
+elseif is_2d(cs)
   dx = phi.domain.cellsize.x
   Ny = phi.domain.dims[2]
   dy = zeros( 1, Ny+2)
@@ -187,7 +157,7 @@ elseif d==2 || d==2.5 || d==2.8
     phi.value[2:end,2:end-1].*phi.value[1:end-1,2:end-1].*(dx[2:end].+dx[1:end-1])./(dx[2:end].*phi.value[1:end-1,2:end-1].+dx[1:end-1].*phi.value[2:end,2:end-1]),
     phi.value[2:end-1,2:end].*phi.value[2:end-1,1:end-1].*(dy[:,2:end].+dy[:,1:end-1])./(dy[:,2:end].*phi.value[2:end-1,1:end-1].+dy[:,1:end-1].*phi.value[2:end-1,2:end]),
     [1.0])
-elseif d==3 || d==3.2
+elseif is_3d(cs)
   Ny = phi.domain.dims[2]
   Nz = phi.domain.dims[3]
   dx = phi.domain.cellsize.x
@@ -207,9 +177,9 @@ end
 function upwindMean(phi::CellValue, u::FaceValue)
 # calculates the average values of a cell variable. The output is a
 # face variable
-d=phi.domain.dimension
+cs=phi.domain.coordinatesystem
 phi_tmp = Base.copy(phi.value)
-if d==1 || d==1.5
+if is_1d(cs)
   ux=u.xvalue
   # assign the value of the left boundary to the left ghost cell
   phi_tmp[1] = 0.5*(phi.value[1].+phi.value[2])
@@ -220,7 +190,7 @@ if d==1 || d==1.5
     0.5*(ux.==0).*(phi.value[1:end-1].+phi.value[2:end]),
     [1.0],
     [1.0])
-elseif d==2 || d==2.5 || d==2.8
+elseif is_2d(cs)
   ux = u.xvalue
   uy = u.yvalue
   # assign the value of the left boundary to the left ghost cells
@@ -239,7 +209,7 @@ elseif d==2 || d==2.5 || d==2.8
     (uy.<0.0).*phi_tmp[2:end-1,2:end].+
     0.5*(uy.==0.0).*(phi.value[2:end-1,1:end-1].+phi.value[2:end-1,2:end]),
     [1.0])
-elseif d==3 || d==3.2
+elseif is_3d(cs)
   ux = u.xvalue
   uy = u.yvalue
   uz = u.zvalue
@@ -278,9 +248,9 @@ function tvdMean(phi::CellValue, u::FaceValue, FL::Function)
 eps1 = 1.0e-20
 fsign(phi_in) = (abs.(phi_in).>=eps1).*phi_in.+eps1*(phi_in.==0.0)+eps1.*(abs.(phi_in).<eps1).*sign.(phi_in)
 
-d=phi.domain.dimension
+cs=phi.domain.coordinatesystem
 
-if d == 1 || d == 1.5
+if is_1d(cs)
   # extract data from the mesh structure
   Nx = u.domain.dims[1]
   dx = 0.5*(u.domain.cellsize.x[1:end-1].+u.domain.cellsize.x[2:end])
@@ -306,7 +276,7 @@ if d == 1 || d == 1.5
       0.5*(ux.==0).*(phi.value[1:end-1].+phi.value[2:end]),
       [1.0],
       [1.0])
-elseif d==2 || d==2.5 || d==2.8
+elseif is_2d(cs)
   # extract data from the mesh structure
   Nx = u.domain.dims[1]
   Ny = u.domain.dims[2]
@@ -357,7 +327,7 @@ elseif d==2 || d==2.5 || d==2.8
          0.5*(uy.==0.0).*(phi.value[2:Nx+1,1:Ny+1].+phi.value[2:Nx+1,2:Ny+2]),
       [1.0])
 
-elseif d==3 || d==3.2
+elseif is_3d(cs)
   # extract data from the mesh structure
   Nx = u.domain.dims[1]
   Ny = u.domain.dims[2]

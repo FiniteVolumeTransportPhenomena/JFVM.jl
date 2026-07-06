@@ -3,12 +3,17 @@
 [![DOI](https://zenodo.org/badge/28677142.svg)](https://zenodo.org/badge/latestdoi/28677142)
 
 ## IMPORTANT NOTES
-  + The code now works with Julia 1.0. All you need to do is to check out the master branch:
+  + JFVM is now prepared for Julia package registration and targets Julia 1.10+.
+  + Once registered in General, install it with:
 ```
-] add https://github.com/simulkade/JFVM.jl
+] add JFVM
 ```
-  + 3D visualization requires calling Mayavi via PyCall. It made too many problems recently, so I have decided to disable it until I find a better solution for 3D visualization. Suggestions/PRs are very welcome.
-  + I have decided to move the visualization to a new package [JFVMvis.jl](https://github.com/simulkade/JFVMvis.jl.git), that you can install by:
+  + Until registration is completed, install directly from this repository:
+```
+] add https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl
+```
+  + 3D visualization via Mayavi/PyCall is intentionally disabled in this package.
+  + Visualization support is maintained in [JFVMvis.jl](https://github.com/simulkade/JFVMvis.jl.git), which can be installed by:
   ```
   ] add https://github.com/simulkade/JFVMvis.jl
   ```
@@ -36,34 +41,71 @@ You can have the following boundary conditions or a combination of them on each 
 
 It is relatively easy to use the code to solve a system of coupled linear PDE's and not too difficult to solve nonlinear PDE's.
 
+## Coordinate systems
+Each mesh carries an explicit coordinate-system type, and the discretization
+kernels dispatch on it (rather than on the legacy numeric `dimension` tag). The
+constructors are unchanged; the type is selected automatically:
+
+| Constructor                 | Coordinate system | `dimension` (legacy) |
+| --------------------------- | ----------------- | -------------------- |
+| `createMesh1D`              | `Cartesian1D`     | `1.0`                |
+| `createMeshCylindrical1D`   | `Cylindrical1D`   | `1.5`                |
+| `createMesh2D`              | `Cartesian2D`     | `2.0`                |
+| `createMeshCylindrical2D`   | `Cylindrical2D`   | `2.5`                |
+| `createMeshRadial2D`        | `Radial2D`        | `2.8`                |
+| `createMesh3D`              | `Cartesian3D`     | `3.0`                |
+| `createMeshCylindrical3D`   | `Cylindrical3D`   | `3.2`                |
+
+The coordinate system is available as `m.coordinatesystem`, with helpers
+`is_1d(m)`, `is_2d(m)`, `is_3d(m)`. The numeric `m.dimension` field and the
+`coordinatesystem_from_dimension` / `dimension_from_coordinatesystem` bridges are
+retained for backward compatibility; prefer dispatching on the coordinate-system
+types in new code.
+
+## Linear solvers
+`solveLinearPDE` and `solveLinearPDE!` accept a pluggable `solver` strategy
+(default behavior is unchanged):
+
+```julia
+solveLinearPDE(m, M, RHS)                              # DirectSolver() — sparse LU via `\`
+solveLinearPDE(m, M, RHS; solver = DirectSolver())    # explicit default
+
+# Reuse one factorization across a fixed-matrix transient loop (only RHS changes):
+fs = FactorizedSolver(M)
+for step in 1:nsteps
+    phi = solveLinearPDE(m, M, RHS; solver = fs)      # M is factored once
+    # ... update RHS ...
+end
+
+solveLinearPDE(m, M, RHS; solver = MUMPSSolver())     # optional MUMPS backend (import MUMPS first)
+```
+
 ## Installation
-You need to have [matplotlib](http://matplotlib.org/) (only for visualization)
-
-### Linux
-In Ubuntu-based systems, try
+### General registry (after registration)
+Install from the Julia General registry:
 ```
-sudo apt-get install python-matplotlib
-```
-Then install `JFVM` by the following commands:
-```
-] add https://github.com/simulkade/JFVM.jl
+] add JFVM
 ```
 
-### Windows
-  + open `Julia` and type
-  ```
-  ] add https://github.com/simulkade/JFVM.jl
-  ```
-  + For visualization, download and install [Anaconda](http://continuum.io/downloads)  
-  Run `anaconda command prompt` (as administrator) and install `matplotlib` by   
-  ```
-  conda install matplotlib
-  ```
+### Direct from git (available now)
+Install from this repository:
+```
+] add https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl
+```
 
-Please let me know if it does not work on your windows machines.
+### Optional visualization package
+If you need plotting/visualization workflows that were moved out of this package:
+```
+] add https://github.com/simulkade/JFVMvis.jl
+```
 
-## Tutorial
-I have written a short [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/jfvm_tutorial.ipynb), which will be extended gradually.
+## Examples and tutorial
+The [`examples/`](examples) folder is organised into:
+  - [`examples/tutorial`](examples/tutorial) — short `.jl` scripts introducing the workflow,
+  - [`examples/cases`](examples/cases) — worked engineering problems (heat conduction, plug-flow reactor) that verify against analytical solutions,
+  - [`examples/legacy`](examples/legacy) — the original Jupyter notebooks.
+
+A short notebook [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_tutorial.ipynb) is also available.
 
 ## In action
 Copy and paste the following code to solve a transient diffusion equation:
@@ -101,11 +143,11 @@ Now change the 4th line to `m=createMesh2D(Nx, Nx, Lx, Lx)` and see this:
 ## More examples
 TO DO
 
-## IJulia notebooks
-  - [Introduction](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/jfvm-a-finite-volume-tool-for-julia.ipynb)
-  - [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/jfvm_tutorial.ipynb)
-  - [compare analytical solution of a diffusion equation with uniform and nonuniform grids](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/jfvm_diffusion_analytics.ipynb)
-  - [Nonlinear PDE](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/solving-nonlinear-pdes-with-fvm.ipynb)
+## IJulia notebooks (legacy)
+  - [Introduction](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm-a-finite-volume-tool-for-julia.ipynb)
+  - [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_tutorial.ipynb)
+  - [compare analytical solution of a diffusion equation with uniform and nonuniform grids](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_diffusion_analytics.ipynb)
+  - [Nonlinear PDE](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/solving-nonlinear-pdes-with-fvm.ipynb)
   - [Foam flow in porous media](https://github.com/simulkade/FoamFingering/blob/master/foam_flow_stars_numeric.ipynb)
   - New notebooks soon...
 

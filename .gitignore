@@ -1,0 +1,8 @@
+# Jupyter checkpoint cache
+.ipynb_checkpoints/
+
+# Julia
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+/docs/build/

@@ -6,6 +6,20 @@ Goal: modernize the package internals, improve solver performance, and establish
 
 ---
 
+## Status (updated 2026-06-13)
+
+Part I (refactor + efficiency) is complete; see `CHANGELOG.md` for the v1.2.0 summary.
+
+- **Phase A (stabilize baseline):** done — real `@testset` suite + benchmark perf gate in CI.
+- **Phase B/C (coordinate types + dispatch migration):** done — coordinate-system types introduced and all core kernels (diffusion, convection, calculus, transient, source, averaging, boundary `cellBoundary!`) dispatch on `coordinatesystem`. No core kernel branches on the numeric `dimension` tag (only commented-out visualization code references it).
+- **Phase 4 (type stability):** done — `CellValue{T,N,A}`, `FaceValue/CellVector{Ax,Ay,Az}`, and `MeshStructure{CS,T}` are concretely typed.
+- **Phase D (solver modernization):** done — pluggable `DirectSolver`/`FactorizedSolver`/`MUMPSSolver` with factorization reuse; default behavior unchanged.
+- **Phase E (compatibility cleanup):** done — numeric `dimension` retained as a compatibility tag, migration notes in `CHANGELOG.md` and README capability matrix.
+
+Part II (unstructured meshes, nonlinear solvers, visualization pipeline) remains future work.
+
+---
+
 ## Part I - Refactor + Efficiency Plan (implementation-oriented)
 
 ### 1) Current-state observations (from code review)
