@@ -15,7 +15,7 @@
 #     julia --project=examples examples/tutorial/diffusion_explicit_1d.jl
 # ============================================================================
 
-using JFVM, Plots, SpecialFunctions
+using JFVTool, Plots, SpecialFunctions
 
 function diffusion_explicit()
     # ---- domain ------------------------------------------------------------

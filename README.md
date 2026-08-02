@@ -1,6 +1,6 @@
-# JFVM
+# JFVTool
 
-[![CI](https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl/actions/workflows/ci.yml/badge.svg)](https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl/actions/workflows/ci.yml)
+[![CI](https://github.com/FiniteVolumeTransportPhenomena/JFVTool.jl/actions/workflows/ci.yml/badge.svg)](https://github.com/FiniteVolumeTransportPhenomena/JFVTool.jl/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/28677142.svg)](https://zenodo.org/badge/latestdoi/28677142)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 
@@ -9,13 +9,19 @@ equations on structured meshes, in Cartesian, cylindrical and radial coordinates
 Requires Julia 1.10 or newer.
 
 ```julia
-] add JFVM
+] add JFVTool
 ```
 
-JFVM carries no plotting dependency: it hands you cell values that any plotting
+JFVTool carries no plotting dependency: it hands you cell values that any plotting
 package can draw (the [examples](examples) use `Plots`). The older
 [JFVMvis.jl](https://github.com/simulkade/JFVMvis.jl) package, including its
 Mayavi-based 3D visualization, is separate and not required.
+
+> **Formerly `JFVM`.** This package was called JFVM up to and including its
+> releases in Julia's old METADATA registry. It was renamed to JFVTool for the
+> General registry — to match the rest of the FVTool family, and because a
+> four-letter all-caps name cannot be registered. The code is unchanged: replace
+> `using JFVM` with `using JFVTool`.
 
 ## Equations
 You can solve the following PDE (or a subset of it):  
@@ -82,19 +88,19 @@ solveLinearPDE(m, M, RHS; solver = MUMPSSolver())     # optional MUMPS backend (
 ## Installation
 
 ```julia
-] add JFVM
+] add JFVTool
 ```
 
 or, for the development version:
 
 ```julia
-] add https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl
+] add https://github.com/FiniteVolumeTransportPhenomena/JFVTool.jl
 ```
 
 ## In action
 Copy and paste the following to solve a transient diffusion equation:
 ```julia
-using JFVM
+using JFVTool
 Nx = 10
 Lx = 1.0
 m = createMesh1D(Nx, Lx)

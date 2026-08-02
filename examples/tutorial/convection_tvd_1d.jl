@@ -12,7 +12,7 @@
 #     julia --project=examples examples/tutorial/convection_tvd_1d.jl
 # ============================================================================
 
-using JFVM, Plots
+using JFVTool, Plots
 
 function compare_upwind_tvd()
   Nx=200

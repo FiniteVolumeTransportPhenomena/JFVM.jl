@@ -44,7 +44,7 @@ elseif prod(m.dims)==length(phi0)
   phi = CellValue(m, phival)
   cellBoundary!(phi, BC)
 else
-  error("JFVM: Matrix must be the same size as the domain.")
+  error("JFVTool: Matrix must be the same size as the domain.")
 end
 end
 
@@ -52,7 +52,7 @@ end
 function createCellVariable(m::MeshStructure, phi0::AbstractArray{T}, BC::BoundaryCondition) where T<:Real
 # creates a cell variable and assigns value phi0 to it
 if prod(m.dims.+2)==length(phi0)
-  error("JFVM: Matrix must be the same size as the domain.")
+  error("JFVTool: Matrix must be the same size as the domain.")
 elseif prod(m.dims)==length(phi0)
   cs = m.coordinatesystem
   phival = zeros(tuple(m.dims.+2...))
@@ -66,7 +66,7 @@ elseif prod(m.dims)==length(phi0)
   phi = CellValue(m, phival)
   cellBoundary!(phi, BC)
 else
-  error("JFVM: Matrix must be the same size as the domain.")
+  error("JFVTool: Matrix must be the same size as the domain.")
 end
 end
 

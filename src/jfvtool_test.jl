@@ -1,6 +1,6 @@
-function JFVM_test()
-# JFVM test script
-# This script is supposed to call all the functions of the JFVM package
+function JFVTool_test()
+# JFVTool test script
+# This script is supposed to call all the functions of the JFVTool package
 ## Part I: creating an array of different mesh types:
 # domain size
 Lx= 1.0

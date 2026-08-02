@@ -1,11 +1,11 @@
 __precompile__()
 
-module JFVM
+module JFVTool
 
 # global mumps_solver
 # using PyPlot
 # MUMPS is an optional backend: it is only picked up if the user has loaded it
-# (`import MUMPS` before `using JFVM`). Its absence is the normal case, so it is
+# (`import MUMPS` before `using JFVTool`). Its absence is the normal case, so it is
 # reported at debug level only.
 try
   import MUMPS
@@ -41,7 +41,7 @@ export MeshStructure, BoundaryCondition, CellValue, FaceValue, CellVector,
        createMeshCylindrical3D, createMeshCylindrical1D, solveLinearPDE,
        linearSourceTerm, constantSourceTerm, transientTerm,
        solveMUMPSLinearPDE, faceEval, cellEval, permfieldlogrndg, permfieldlogrnde,
-       JFVM_test, solveExplicitPDE, reshapeCell,
+       JFVTool_test, solveExplicitPDE, reshapeCell,
        cellVolume, reshapeInternalCell, internalCells, domainInt, convectionTvdRHS,
        linearMean!, update!, solveLinearPDE!,
        AbstractLinearSolver, DirectSolver, FactorizedSolver, MUMPSSolver
@@ -60,7 +60,7 @@ include("averagingTerms.jl")
 include("calculusTerms.jl")
 include("sourceTerms.jl")
 include("solveVisualizePDE.jl")
-include("JFVMtools.jl")
-include("jfvm_test.jl")
+include("tools.jl")
+include("jfvtool_test.jl")
 
 end # module

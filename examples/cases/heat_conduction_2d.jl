@@ -21,7 +21,7 @@
 #     julia --project=. examples/cases/heat_conduction_2d.jl
 # ============================================================================
 
-using JFVM
+using JFVTool
 using Printf
 
 # ---- geometry and parameters -----------------------------------------------

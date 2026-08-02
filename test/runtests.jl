@@ -1,4 +1,4 @@
-using JFVM
+using JFVTool
 using Test
 using SparseArrays
 
@@ -78,5 +78,5 @@ end
 include("regression.jl")
 
 @testset "Legacy smoke workflow" begin
-	@test_nowarn JFVM_test()
+	@test_nowarn JFVTool_test()
 end

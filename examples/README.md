@@ -1,4 +1,4 @@
-# JFVM examples
+# JFVTool examples
 
 Three folders, in rough order of how much you already need to know:
 
@@ -6,7 +6,7 @@ Three folders, in rough order of how much you already need to know:
 Jupyter notebooks that introduce the package and work through progressively less
 trivial problems. Read them in order:
 
-1. `01_getting_started.ipynb` — what JFVM discretizes, and the five-step workflow
+1. `01_getting_started.ipynb` — what JFVTool discretizes, and the five-step workflow
    (mesh → boundary conditions → coefficients → term matrices → solve) on a steady
    1D problem and a 2D radial one.
 2. `02_mesh_bc_and_variables.ipynb` — meshes and coordinate systems, boundary
@@ -21,8 +21,8 @@ trivial problems. Read them in order:
 6. `06_cahn_hilliard.ipynb` — spinodal decomposition; a fourth-order equation
    assembled from two diffusion operators (~20 s to run).
 
-`jfvm_plots.jl` holds the few plotting helpers (`plotcells`, `plotradial`,
-`plotslice`) that the notebooks share — JFVM itself has no plotting dependency.
+`jfvtool_plots.jl` holds the few plotting helpers (`plotcells`, `plotradial`,
+`plotslice`) that the notebooks share — JFVTool itself has no plotting dependency.
 
 The notebooks are stored without outputs, so you get the figures by running them.
 
@@ -37,7 +37,7 @@ Short `.jl` scripts, if you would rather read a script than a notebook:
 Both use `Plots` for the figures.
 
 ## `cases/`
-Worked engineering problems. Each script needs only `JFVM` plus the standard
+Worked engineering problems. Each script needs only `JFVTool` plus the standard
 library, prints its key results, and checks the numerical solution against an
 analytical reference — which also makes them useful regression tests (CI runs
 them on every push):
@@ -58,7 +58,7 @@ julia --project=. examples/cases/heat_conduction_1d.jl
 
 ## Running the notebooks and tutorial scripts
 
-`examples/Project.toml` declares what they need (`JFVM`, `Plots`,
+`examples/Project.toml` declares what they need (`JFVTool`, `Plots`,
 `SpecialFunctions`). From the repository root:
 
 ```julia
