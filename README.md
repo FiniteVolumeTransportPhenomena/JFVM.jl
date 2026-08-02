@@ -1,22 +1,21 @@
 # JFVM
 
+[![CI](https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl/actions/workflows/ci.yml/badge.svg)](https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl/actions/workflows/ci.yml)
 [![DOI](https://zenodo.org/badge/28677142.svg)](https://zenodo.org/badge/latestdoi/28677142)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 
-## IMPORTANT NOTES
-  + JFVM is now prepared for Julia package registration and targets Julia 1.10+.
-  + Once registered in General, install it with:
-```
+A finite-volume tool for discretizing and solving transient advection–diffusion
+equations on structured meshes, in Cartesian, cylindrical and radial coordinates.
+Requires Julia 1.10 or newer.
+
+```julia
 ] add JFVM
 ```
-  + Until registration is completed, install directly from this repository:
-```
-] add https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl
-```
-  + 3D visualization via Mayavi/PyCall is intentionally disabled in this package.
-  + Visualization support is maintained in [JFVMvis.jl](https://github.com/simulkade/JFVMvis.jl.git), which can be installed by:
-  ```
-  ] add https://github.com/simulkade/JFVMvis.jl
-  ```
+
+JFVM carries no plotting dependency: it hands you cell values that any plotting
+package can draw (the [examples](examples) use `Plots`). The older
+[JFVMvis.jl](https://github.com/simulkade/JFVMvis.jl) package, including its
+Mayavi-based 3D visualization, is separate and not required.
 
 ## Equations
 You can solve the following PDE (or a subset of it):  
@@ -81,75 +80,68 @@ solveLinearPDE(m, M, RHS; solver = MUMPSSolver())     # optional MUMPS backend (
 ```
 
 ## Installation
-### General registry (after registration)
-Install from the Julia General registry:
-```
+
+```julia
 ] add JFVM
 ```
 
-### Direct from git (available now)
-Install from this repository:
-```
+or, for the development version:
+
+```julia
 ] add https://github.com/FiniteVolumeTransportPhenomena/JFVM.jl
 ```
 
-### Optional visualization package
-If you need plotting/visualization workflows that were moved out of this package:
-```
-] add https://github.com/simulkade/JFVMvis.jl
-```
-
-## Examples and tutorial
-The [`examples/`](examples) folder is organised into:
-  - [`examples/tutorial`](examples/tutorial) — short `.jl` scripts introducing the workflow,
-  - [`examples/cases`](examples/cases) — worked engineering problems (heat conduction, plug-flow reactor) that verify against analytical solutions,
-  - [`examples/legacy`](examples/legacy) — the original Jupyter notebooks.
-
-A short notebook [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_tutorial.ipynb) is also available.
-
 ## In action
-Copy and paste the following code to solve a transient diffusion equation:
+Copy and paste the following to solve a transient diffusion equation:
 ```julia
-using JFVM, JFVMvis
+using JFVM
 Nx = 10
 Lx = 1.0
 m = createMesh1D(Nx, Lx)
-BC = createBC(m)
-BC.left.a[:].=BC.right.a[:].=0.0
-BC.left.b[:].=BC.right.b[:].=1.0
-BC.left.c[:].=1.0
-BC.right.c[:].=0.0
-c_init = 0.0 # initial value of the variable
-c_old = createCellVariable(m, 0.0, BC)
-D_val = 1.0 # value of the diffusion coefficient
-D_cell = createCellVariable(m, D_val) # assigned to cells
-# Harmonic average
-D_face = harmonicMean(D_cell)
-N_steps = 20 # number of time steps
-dt= sqrt(Lx^2/D_val)/N_steps # time step
-M_diff = diffusionTerm(D_face) # matrix of coefficient for diffusion term
-(M_bc, RHS_bc)=boundaryConditionTerm(BC) # matrix of coefficient and RHS for the BC
-for i =1:5
-    (M_t, RHS_t)=transientTerm(c_old, dt, 1.0)
-    M=M_t-M_diff+M_bc # add all the [sparse] matrices of coefficient
-    RHS=RHS_bc+RHS_t # add all the RHS's together
-    c_old = solveLinearPDE(m, M, RHS) # solve the PDE
+BC = createBC(m)                  # all-Neumann by default
+BC.left.a  .= 0.0                 # left boundary: Dirichlet c = 1
+BC.left.b  .= 1.0
+BC.left.c  .= 1.0
+BC.right.a .= 0.0                 # right boundary: Dirichlet c = 0
+BC.right.b .= 1.0
+BC.right.c .= 0.0
+c_old  = createCellVariable(m, 0.0, BC)      # initial condition
+D_val  = 1.0                                 # diffusion coefficient
+D_cell = createCellVariable(m, D_val)        # assigned to the cells
+D_face = harmonicMean(D_cell)                # averaged onto the faces
+N_steps = 20
+dt = sqrt(Lx^2 / D_val) / N_steps            # time step
+M_diff = diffusionTerm(D_face)               # matrix for the diffusion term
+M_bc, RHS_bc = boundaryConditionTerm(BC)     # matrix and RHS for the BCs
+for i = 1:5
+    M_t, RHS_t = transientTerm(c_old, dt, 1.0)
+    M   = M_t - M_diff + M_bc                # add up the sparse matrices ...
+    RHS = RHS_bc + RHS_t                     # ... and the right-hand sides
+    global c_old = solveLinearPDE(m, M, RHS)
 end
-visualizeCells(c_old)
+internalCells(c_old)      # the solution on the physical cells
 ```
-Now change the 4th line to `m=createMesh2D(Nx, Nx, Lx, Lx)` and see this:
+Change the mesh line to `m = createMesh2D(Nx, Nx, Lx, Lx)` and the same code
+solves the 2D problem:
+
 ![diffusion 2D](2d_diff.png)
 
-## More examples
-TO DO
+## Examples and tutorials
+The [`examples/`](examples) folder is organised into:
+  - [`examples/notebooks`](examples/notebooks) — Jupyter notebooks, from a first
+    steady problem through source terms, nonlinear coefficients and
+    Cahn–Hilliard,
+  - [`examples/tutorial`](examples/tutorial) — the same ground as short `.jl`
+    scripts,
+  - [`examples/cases`](examples/cases) — worked engineering problems (heat
+    conduction, plug-flow reactor) that verify themselves against analytical
+    solutions.
 
-## IJulia notebooks (legacy)
-  - [Introduction](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm-a-finite-volume-tool-for-julia.ipynb)
-  - [tutorial](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_tutorial.ipynb)
-  - [compare analytical solution of a diffusion equation with uniform and nonuniform grids](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/jfvm_diffusion_analytics.ipynb)
-  - [Nonlinear PDE](http://nbviewer.ipython.org/github/simulkade/JFVM.jl/blob/master/examples/legacy/solving-nonlinear-pdes-with-fvm.ipynb)
+See [`examples/README.md`](examples/README.md) for what each one covers and how
+to set up the environment they use.
+
+Elsewhere:
   - [Foam flow in porous media](https://github.com/simulkade/FoamFingering/blob/master/foam_flow_stars_numeric.ipynb)
-  - New notebooks soon...
 
 # How to cite
 If you have used the code in your research, please cite it as

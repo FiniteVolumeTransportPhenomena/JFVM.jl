@@ -4,11 +4,14 @@ module JFVM
 
 # global mumps_solver
 # using PyPlot
+# MUMPS is an optional backend: it is only picked up if the user has loaded it
+# (`import MUMPS` before `using JFVM`). Its absence is the normal case, so it is
+# reported at debug level only.
 try
   import MUMPS
   global mumps_solver = MUMPS
 catch
-  @info "MUMPS solver (optional) is not available."
+  @debug "MUMPS solver (optional) is not available."
 end
 
 using SparseArrays, FFTW, LinearAlgebra

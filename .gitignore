@@ -6,3 +6,12 @@
 *.jl.*.cov
 *.jl.mem
 /docs/build/
+/docs/Manifest.toml
+
+# Environment manifests (resolved per machine / Julia version)
+Manifest.toml
+**/Manifest.toml
+
+# Editor / OS
+.vscode/
+.DS_Store

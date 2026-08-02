@@ -1,12 +1,27 @@
 # Changelog
 
-## v1.2.0 — Refactor: coordinate-system dispatch, typed containers, solver layer
+## v1.0.0 — First registered release
 
-This release completes Part I of the development plan (internal modernization).
-The public API and high-level workflows are preserved; existing user code should
-continue to run unchanged.
+The first release of JFVM in the Julia General registry. It carries the Part I
+refactor of the development plan (internal modernization) plus the packaging and
+example work needed to publish. The public API and high-level workflows are
+preserved; code written against earlier git checkouts should continue to run
+unchanged.
+
+The version number restarts at 1.0.0 for registration; development snapshots
+before it were tagged 1.2.0 in `Project.toml`.
 
 ### Added
+- **Packaging for the General registry.** Compat bounds for every dependency
+  (including the standard-library ones) and for Julia itself; `Manifest.toml` and
+  the Julia 0.6-era `REQUIRE` are no longer tracked; TagBot and CompatHelper
+  workflows; CI extended to run the tests on Julia 1.10 and the latest stable
+  release (and the latest stable release on macOS and Windows), plus a job that
+  runs the analytically-verified example cases.
+- **Reworked examples.** `examples/notebooks/` replaces the pre-1.0 notebooks with
+  six notebooks that run on current Julia and use `Plots` instead of the retired
+  `JFVMvis`; `examples/Project.toml` pins the environment they need; the tutorial
+  scripts and `examples/README.md` were updated to match.
 - **Coordinate-system types.** `AbstractCoordinateSystem` with concrete
   `Cartesian1D`, `Cylindrical1D`, `Cartesian2D`, `Cylindrical2D`, `Radial2D`,
   `Cartesian3D`, `Cylindrical3D`. Each `MeshStructure` carries one as
@@ -35,6 +50,9 @@ continue to run unchanged.
 - All averaging kernels (`linearMean!`, `arithmeticMean`, `geometricMean`,
   `harmonicMean`, `upwindMean`, `tvdMean`) and `cellBoundary!` now dispatch on the
   coordinate system; no core kernel branches on the numeric `dimension` tag.
+- The "MUMPS solver (optional) is not available" message at load time is now
+  logged at debug level instead of info: not having the optional backend is the
+  normal case and no longer prints on every precompile.
 
 ### Fixed
 - `cellVolume` for `Cylindrical1D` meshes raised `Irrational{:π} is not callable`

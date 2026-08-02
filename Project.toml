@@ -1,6 +1,6 @@
 name = "JFVM"
 uuid = "d32f81f0-000d-5c7c-8375-24efa40f8589"
-version = "1.2.0"
+version = "1.0.0"
 authors = ["Ali A. Eftekhari", "JFVM contributors"]
 
 [deps]
@@ -10,6 +10,9 @@ SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 
 [compat]
 FFTW = "1.10"
+LinearAlgebra = "1"
+SparseArrays = "1"
+Test = "1"
 julia = "1.10"
 
 [extras]

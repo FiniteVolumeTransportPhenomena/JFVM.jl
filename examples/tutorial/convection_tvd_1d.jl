@@ -1,5 +1,18 @@
-using JFVM, Plots
+# ============================================================================
+# 1D advection of a step: first-order upwind versus a TVD (flux-limited) scheme
+# ============================================================================
+#
+#     dc/dt + div(u c) = 0,   c(0, t) = 1,   c(x, 0) = 0
+#
+# The exact solution is the initial step travelling to the right at speed u.
+# Upwind smears it out; the SUPERBEE-limited TVD scheme keeps it sharp without
+# introducing oscillations.
+#
+# Run with:
+#     julia --project=examples examples/tutorial/convection_tvd_1d.jl
+# ============================================================================
 
+using JFVM, Plots
 
 function compare_upwind_tvd()
   Nx=200
@@ -34,8 +47,13 @@ function compare_upwind_tvd()
     c_init=copyCell(c)
     c_init_up=copyCell(c_upwind)
   end
-  Plots.plot(c.value[2:end-1])
-  Plots.plot!(c_upwind.value[2:end-1])
+  x = m.cellcenters.x
+  x_front = u * t_end                     # exact position of the step
+
+  plot(x, internalCells(c), label = "TVD (SUPERBEE)", lw = 2)
+  plot!(x, internalCells(c_upwind), label = "first-order upwind", lw = 2)
+  vline!([x_front], label = "exact front", ls = :dash, color = :black)
+  plot!(xlabel = "x", ylabel = "c", title = "advection of a step, t = $t_end")
 end
 
 compare_upwind_tvd()
