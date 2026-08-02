@@ -2,7 +2,7 @@
 
 ## v1.0.0 — First registered release
 
-The first release of JFVM in the Julia General registry. It carries the Part I
+The first release of JFVTool in the Julia General registry. It carries the Part I
 refactor of the development plan (internal modernization) plus the packaging and
 example work needed to publish. The public API and high-level workflows are
 preserved; code written against earlier git checkouts should continue to run
@@ -10,6 +10,20 @@ unchanged.
 
 The version number restarts at 1.0.0 for registration; development snapshots
 before it were tagged 1.2.0 in `Project.toml`.
+
+### Renamed
+- **The package is now `JFVTool`, not `JFVM`** — matching the rest of the FVTool
+  family, and required because `JFVM` fails three of General's AutoMerge naming
+  guidelines (fewer than 5 characters, no lowercase letter, and within
+  Damerau-Levenshtein distance 2 of the registered `LLVM` and `FDM`). The UUID is
+  unchanged. Update your code with:
+  - `using JFVM` → `using JFVTool`,
+  - `JFVM_test()` → `JFVTool_test()`.
+
+  Everything else — every exported function, every mesh constructor, the
+  matrix-assembly workflow — is untouched. The old name lives on in the METADATA
+  registry (releases up to 0.6-era v1.0.1) and in the Zenodo citation, which keeps
+  its published title.
 
 ### Added
 - **Packaging for the General registry.** Compat bounds for every dependency

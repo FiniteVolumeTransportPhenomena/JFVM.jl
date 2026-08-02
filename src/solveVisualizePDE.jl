@@ -37,7 +37,7 @@ FactorizedSolver(M::AbstractMatrix) = FactorizedSolver(lu(M))
     MUMPSSolver()
 
 Dispatch to the optional MUMPS backend. Requires `import MUMPS` before loading
-JFVM; otherwise an informative error is raised.
+JFVTool; otherwise an informative error is raised.
 """
 struct MUMPSSolver <: AbstractLinearSolver end
 
@@ -46,7 +46,7 @@ _solve(::DirectSolver, M::AbstractMatrix, RHS::AbstractVector) = M \ RHS
 _solve(s::FactorizedSolver, M::AbstractMatrix, RHS::AbstractVector) = s.factorization \ RHS
 function _solve(::MUMPSSolver, M::AbstractMatrix, RHS::AbstractVector)
   isdefined(@__MODULE__, :mumps_solver) ||
-    error("MUMPS needs to be installed and imported (import MUMPS) before loading JFVM.")
+    error("MUMPS needs to be installed and imported (import MUMPS) before loading JFVTool.")
   mumps_solver.solveMUMPS(M, RHS)
 end
 

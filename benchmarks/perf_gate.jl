@@ -1,4 +1,4 @@
-using JFVM
+using JFVTool
 
 # Simple median benchmark helper without extra dependencies.
 function median_metrics(f; samples::Int=5, warmup::Int=1)
@@ -41,7 +41,7 @@ diff_t, diff_b = median_metrics(() -> diffusionTerm(D))
 conv_t, conv_b = median_metrics(() -> convectionTerm(u))
 trans_t, trans_b = median_metrics(() -> transientTerm(phi, 0.1))
 
-println("--- JFVM performance gate report ---")
+println("--- JFVTool performance gate report ---")
 println("linearMean! time (s): ", linear_t)
 assert_leq("linearMean! alloc (bytes)", linear_b, 800_000)
 

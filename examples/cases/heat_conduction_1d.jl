@@ -7,7 +7,7 @@
 #     d/dx( k dT/dx ) + q = 0,      0 < x < L
 #     T(0) = T_left,   T(L) = T_right   (Dirichlet)
 #
-# In JFVM's sign convention this is  -div(k grad T) = q, assembled as
+# In JFVTool's sign convention this is  -div(k grad T) = q, assembled as
 #     (-M_diff + M_bc) T = RHS_bc + constantSourceTerm(q).
 #
 # Analytical solution:
@@ -17,7 +17,7 @@
 #     julia --project=. examples/cases/heat_conduction_1d.jl
 # ============================================================================
 
-using JFVM
+using JFVTool
 using Printf
 
 # ---- physical parameters ---------------------------------------------------
@@ -59,5 +59,5 @@ max_err  = maximum(abs.(T_num .- T_exact))
 
 # Optional plot (requires `Plots` in the active environment):
 #   using Plots
-#   plot(x, T_num; label = "JFVM", xlabel = "x [m]", ylabel = "T [K]", marker = :circle)
+#   plot(x, T_num; label = "JFVTool", xlabel = "x [m]", ylabel = "T [K]", marker = :circle)
 #   plot!(x, T_exact; label = "analytical")

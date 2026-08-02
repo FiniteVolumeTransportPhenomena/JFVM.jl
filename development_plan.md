@@ -1,4 +1,4 @@
-# JFVM Development Plan
+# JFVTool Development Plan
 
 Date: 2026-04-30
 
@@ -30,7 +30,7 @@ Part II (unstructured meshes, nonlinear solvers, visualization pipeline) remains
 - Time-stepping workflows rebuild many sparse structures in loops and allocate repeatedly.
 - Type stability is limited by fields like `dimension::Real`, `dims::Array{Int,1}`, and value unions such as `Union{Array{<:Real}, DenseArray{Bool}}`.
 - Existing `test/runtests.jl` is a smoke test only; there is no robust regression/performance test suite.
-- `src/jfvm_test.jl` behaves like a demonstration script and does not enforce pass/fail correctness.
+- `src/jfvtool_test.jl` behaves like a demonstration script and does not enforce pass/fail correctness.
 
 ### 2) Non-breaking policy for this refactor
 

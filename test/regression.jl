@@ -1,4 +1,4 @@
-# Regression and verification tests for JFVM.
+# Regression and verification tests for JFVTool.
 #
 # These lock in numerically-verified behavior across all coordinate families
 # so that the type/solver refactors cannot silently change results. They cover:
@@ -8,7 +8,7 @@
 #   * coordinate-system equivalence,
 #   * integral/volume consistency.
 
-using JFVM
+using JFVTool
 using Test
 using SparseArrays
 using LinearAlgebra

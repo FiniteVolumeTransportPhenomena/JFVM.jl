@@ -10,7 +10,7 @@
 #     C(0) = C_in            (Dirichlet inlet)
 #     dC/dx|_{x=L} = 0       (outflow / zero-gradient, the default Neumann)
 #
-# In JFVM form this is  div(u C) + k C = 0, assembled as
+# In JFVTool form this is  div(u C) + k C = 0, assembled as
 #     (M_conv + M_linear + M_bc) C = RHS_bc.
 # Upwind convection is used because the problem is purely hyperbolic.
 #
@@ -22,7 +22,7 @@
 #     julia --project=. examples/cases/plug_flow_reactor.jl
 # ============================================================================
 
-using JFVM
+using JFVTool
 using Printf
 
 # ---- physical parameters ---------------------------------------------------
@@ -67,5 +67,5 @@ X_exact = 1.0 - exp(-Da)
 
 # Optional plot (requires `Plots` in the active environment):
 #   using Plots
-#   plot(x, C_num; label = "JFVM (upwind)", xlabel = "x [m]", ylabel = "C [mol/m³]")
+#   plot(x, C_num; label = "JFVTool (upwind)", xlabel = "x [m]", ylabel = "C [mol/m³]")
 #   plot!(x, C_exact; label = "analytical")

@@ -42,7 +42,7 @@ coordinatesystem_from_dimension(d::Real) =
   elseif d == 3.2
     Cylindrical3D()
   else
-    error("JFVM: Unsupported mesh dimension code $(d).")
+    error("JFVTool: Unsupported mesh dimension code $(d).")
   end
 
 dimension_from_coordinatesystem(::Cartesian1D) = 1.0

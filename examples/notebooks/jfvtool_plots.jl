@@ -1,17 +1,17 @@
-# Minimal plotting helpers shared by the JFVM example notebooks.
+# Minimal plotting helpers shared by the JFVTool example notebooks.
 #
-# JFVM itself does not depend on a plotting package: it discretizes and solves,
+# JFVTool itself does not depend on a plotting package: it discretizes and solves,
 # and leaves visualization to you. These helpers cover the two cases the
 # notebooks need (1D line plots and 2D maps) in ~40 lines of Plots.jl, so the
 # notebooks can stay focused on the finite-volume workflow.
 #
 # Usage from a notebook or script:
 #
-#     using JFVM, Plots
-#     include("jfvm_plots.jl")
+#     using JFVTool, Plots
+#     include("jfvtool_plots.jl")
 #     plotcells(phi)
 
-using JFVM
+using JFVTool
 using Plots
 
 """
